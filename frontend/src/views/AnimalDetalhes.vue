@@ -37,8 +37,10 @@
 
         <div v-else class="detalhe-acoes">  
           <button
-            type="button" class="btn-adotar" :disabled="animal.status !== 'Disponível'"
-            @click="router.push({name: 'formulario_adocao', params: {ongId: animal.ong_id, id: animal.id} })"
+            type="button"
+            class="btn-adotar"
+            :disabled="animal.status !== 'Disponível'"
+            @click="router.push( { name: 'formulario_adocao', params: { ongId: animal.ong_id, id: animal.id } } )"
           >
             Quero adotar
           </button>

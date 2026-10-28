@@ -23,33 +23,21 @@
       </select><br /><br />
 
       <label>Descrição:</label><br />
-      <textarea
-        v-model="animal.descricao"
-        rows="5"
-        cols="40"
-      ></textarea><br /><br />
+      <textarea v-model="animal.descricao" rows="5" cols="40"></textarea><br /><br />
 
       <div class="foto-section">
         <label>Foto do animal:</label>
 
         <div v-if="animal.foto && !fotoPreview" class="foto-atual">
           <p>Foto atual:</p>
-          <img
-            :src="urlFoto(animal.foto)"
-            :alt="`Foto de ${animal.nome}`"
-            class="foto-animal"
-          />
+          <img :src="urlFoto(animal.foto)" :alt="`Foto de ${animal.nome}`" class="foto-animal" />
         </div>
 
         <div v-if="fotoPreview" class="foto-preview">
           <p>Nova foto:</p>
-          <img
-            :src="fotoPreview"
-            :alt="`Prévia da nova foto de ${animal.nome}`"
-            class="foto-animal"
-          />
+          <img :src="fotoPreview" :alt="`Prévia da nova foto de ${animal.nome}`" class="foto-animal" />
         </div>
-        
+
         <div v-if="!animal.foto && !fotoPreview" class="sem-foto">
           <p>Este animal ainda não possui foto.</p>
         </div>
@@ -60,11 +48,7 @@
             <small>JPG, JPEG, PNG ou WEBP</small>
           </span>
 
-          <input
-            type="file"
-            accept="image/jpeg,image/png,image/webp"
-            @change="selecionarFoto"
-          />
+          <input type="file" accept="image/jpeg,image/png,image/webp" @change="selecionarFoto" />
         </label>
       </div>
 
@@ -77,7 +61,9 @@
 
     <br />
 
-    <router-link to="/animais">Cancelar</router-link>
+    <router-link :to="{ name: 'animais', params: { ongId: props.ongId } }" class="btn-cancelar">
+      Cancelar
+    </router-link>
   </div>
 
   <div v-else-if="erro" class="erro">
@@ -95,6 +81,10 @@ import { useRouter } from 'vue-router'
 import http from '../api/http'
 
 const props = defineProps({
+  ongId: {
+    type: [String, Number],
+    required: true
+  },
   id: {
     type: [String, Number],
     required: true
@@ -128,19 +118,14 @@ function selecionarFoto(event) {
     return
   }
 
-  if (!arquivo.type.startsWith('image/')) {
-    alert('Selecione um arquivo de imagem.')
-    event.target.value = ''
-    return
-  }
-
   const formatosPermitidos = [
     'image/jpeg',
     'image/png',
+    'image/webp'
   ]
 
   if (!formatosPermitidos.includes(arquivo.type)) {
-    alert('Formato não permitido. Use JPG, JPEG ou PNG.')
+    alert('Formato não permitido. Use JPG, JPEG, PNG ou WEBP.')
     event.target.value = ''
     return
   }
@@ -148,6 +133,7 @@ function selecionarFoto(event) {
   if (fotoPreview.value) {
     URL.revokeObjectURL(fotoPreview.value)
   }
+
   fotoSelecionada.value = arquivo
   fotoPreview.value = URL.createObjectURL(arquivo)
 }
@@ -196,8 +182,11 @@ async function salvar() {
         formData
       )
     }
-    
-    router.push('/animais')
+
+    router.push({
+      name: 'animais',
+      params: { ongId: props.ongId }
+    })
   } catch (err) {
     console.error('Erro ao salvar alterações:', err)
 

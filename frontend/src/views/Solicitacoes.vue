@@ -63,6 +63,13 @@ const solicitacoes = ref([])
 const carregando = ref(true)
 const erro = ref('')
 
+const props = defineProps({
+  ongId: {
+    type: [String, Number],
+    required: true
+  }
+})
+
 function urlFoto(caminho) {
   if (!caminho) {
     return ''

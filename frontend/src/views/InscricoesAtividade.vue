@@ -1,6 +1,6 @@
 <template>
   <div class="page-inscricoes">
-<main class="container">
+    <main class="container">
       <h1>Voluntários inscritos</h1>
 
       <p v-if="carregando" class="mensagem">Carregando inscrições...</p>
@@ -96,7 +96,10 @@ function statusClasse(status) {
 }
 
 function voltar() {
-  router.push('/atividades-ong')
+  router.push({
+    name: 'atividades_ong',
+    params: { ongId: route.params.ongId }
+  })
 }
 
 async function sair() {

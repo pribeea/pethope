@@ -1,4 +1,4 @@
-from datetime import date, datetime
+from datetime import date, datetime, timezone
 from typing import Optional
 
 from sqlmodel import Field, SQLModel
@@ -22,6 +22,7 @@ class Ong(SQLModel, table=True):
     senha: str
     foto: Optional[str] = None
 
+
 class Animal(SQLModel, table=True):
     id: Optional[int] = Field(default=None, primary_key=True)
     nome: str
@@ -34,6 +35,7 @@ class Animal(SQLModel, table=True):
     status: str = "Disponível"
     ong_id: int = Field(foreign_key="ong.id")
     foto: Optional[str] = None
+
 
 class Adocao(SQLModel, table=True):
     id: Optional[int] = Field(default=None, primary_key=True)
@@ -70,7 +72,7 @@ class InscricaoAtividade(SQLModel, table=True):
     voluntario_id: int = Field(foreign_key="user.id")
     telefone: str
     motivo: str
-    data_inscricao: datetime = Field(default_factory=datetime.now)
+    data_inscricao: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     status: str = "Pendente"
 
 
@@ -81,7 +83,7 @@ class Doacao(SQLModel, table=True):
     nome_doador: Optional[str] = None
     valor: float
     metodo: str = "Pix"
-    status: str = "Pendente"  # "Pendente" | "Paga"
+    status: str = "Pendente"  
     codigo_pagamento: str = ""
     link_pagamento: str = ""
-    data_criacao: datetime = Field(default_factory=datetime.now)
+    data_criacao: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))

@@ -1,6 +1,6 @@
 <template>
   <div class="page-lista-animais">
-<!-- CONTEÚDO -->
+    <!-- CONTEÚDO -->
     <div class="main-wrapper">
 
       <!-- CABEÇALHO -->
@@ -16,61 +16,26 @@
           </p>
         </div>
 
-        <svg
-          class="header-section-arte"
-          viewBox="0 0 200 140"
-          aria-hidden="true"
-        >
-          <ellipse
-            cx="100"
-            cy="72"
-            rx="88"
-            ry="56"
-            fill="#f3e5fb"
-          />
+        <svg class="header-section-arte" viewBox="0 0 200 140" aria-hidden="true">
+          <ellipse cx="100" cy="72" rx="88" ry="56" fill="#f3e5fb" />
 
           <g fill="#a86fd1">
-            <circle
-              cx="70"
-              cy="60"
-              r="7"
-            />
+            <circle cx="70" cy="60" r="7" />
 
-            <circle
-              cx="86"
-              cy="50"
-              r="7"
-            />
+            <circle cx="86" cy="50" r="7" />
 
-            <circle
-              cx="104"
-              cy="50"
-              r="7"
-            />
+            <circle cx="104" cy="50" r="7" />
 
-            <circle
-              cx="120"
-              cy="60"
-              r="7"
-            />
+            <circle cx="120" cy="60" r="7" />
 
-            <ellipse
-              cx="95"
-              cy="78"
-              rx="26"
-              ry="19"
-            />
+            <ellipse cx="95" cy="78" rx="26" ry="19" />
           </g>
 
           <g fill="#e0a8e8">
 
-            <path
-              d="M148 34c-6 0-10 5-10 10 0 7 10 14 10 14s10-7 10-14c0-5-4-10-10-10Z"
-            />
+            <path d="M148 34c-6 0-10 5-10 10 0 7 10 14 10 14s10-7 10-14c0-5-4-10-10-10Z" />
 
-            <path
-              d="M164 52c-4 0-7 3.5-7 7 0 5 7 10 7 10s7-5 7-10c0-3.5-3-7-7-7Z"
-            />
+            <path d="M164 52c-4 0-7 3.5-7 7 0 5 7 10 7 10s7-5 7-10c0-3.5-3-7-7-7Z" />
 
           </g>
         </svg>
@@ -85,10 +50,7 @@
 
 
       <!-- CARREGANDO -->
-      <div
-        v-if="carregando"
-        class="loading"
-      >
+      <div v-if="carregando" class="loading">
         <p>
           🔄 Carregando pets...
         </p>
@@ -96,29 +58,15 @@
 
 
       <!-- CARDS -->
-      <div
-        v-else
-        class="cards-container"
-      >
+      <div v-else class="cards-container">
 
         <!-- ANIMAIS -->
-        <div
-          v-if="animais.length"
-          v-for="animal in animais"
-          :key="animal.id"
-          class="animal-card"
-        >
+        <div v-if="animais.length" v-for="animal in animais" :key="animal.id" class="animal-card">
 
           <!-- FOTO -->
-          <div
-            v-if="animal.foto"
-            class="animal-foto"
-          >
+          <div v-if="animal.foto" class="animal-foto">
 
-            <img
-              :src="urlFoto(animal.foto)"
-              :alt="`Foto de ${animal.nome}`"
-            />
+            <img :src="urlFoto(animal.foto)" :alt="`Foto de ${animal.nome}`" />
 
             <span class="animal-favorito">
               ♡
@@ -128,10 +76,7 @@
 
 
           <!-- SEM FOTO -->
-          <div
-            v-else
-            class="animal-foto sem-foto"
-          >
+          <div v-else class="animal-foto sem-foto">
 
             <span>
               🐾
@@ -166,25 +111,19 @@
                   Status:
                 </strong>
 
-                <span
-                  v-if="animal.status === 'Disponível'"
-                >
+                <span v-if="animal.status === 'Disponível'">
                   🟢 Disponível
                 </span>
 
-                <span
-                  v-else-if="
-                    animal.status === 'Em processo de adoção'
-                  "
-                >
+                <span v-else-if="
+                  animal.status === 'Em processo de adoção'
+                ">
                   🟡 Processo de adoção
                 </span>
 
-                <span
-                  v-else-if="
-                    animal.status === 'Adotado'
-                  "
-                >
+                <span v-else-if="
+                  animal.status === 'Adotado'
+                ">
                   🔴 Adotado
                 </span>
 
@@ -196,10 +135,8 @@
 
 
               <!-- DETALHES -->
-              <router-link
-                :to="{ name: 'animal_detalhes', params: { ongId: animal.ong_id, id: animal.id } }"
-                class="btn-detalhes"
-              >
+              <router-link :to="{ name: 'animal_detalhes', params: { ongId: animal.ong_id, id: animal.id } }"
+                class="btn-detalhes">
                 Ver detalhes
               </router-link>
 
@@ -209,19 +146,13 @@
 
         </div>
 
-        <div
-          v-else-if="erro"
-          class="erro"
-        >
+        <div v-else-if="erro" class="erro">
           <p>
             ❌ {{ erro }}
           </p>
         </div>
 
-        <div
-          v-else
-          class="empty-state"
-        >
+        <div v-else class="empty-state">
           <p>
             Nenhum pet disponível para adoção nesta ONG.
           </p>
@@ -231,10 +162,7 @@
 
       <div class="footer-actions">
 
-        <router-link
-          :to="dashboard"
-          class="btn-back"
-        >
+        <router-link :to="dashboard" class="btn-back">
           Voltar
         </router-link>
 

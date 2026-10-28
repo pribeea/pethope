@@ -1,6 +1,6 @@
 <template>
   <div class="page-lista-animais">
-<div class="main-wrapper">
+    <div class="main-wrapper">
       <div class="header-section">
         <div class="header-section-texto">
           <h2>Meus animais</h2>
@@ -31,18 +31,10 @@
 
       <div v-else class="cards-container">
 
-        <div
-          v-if="animais.length"
-          v-for="animal in animais"
-          :key="animal.id"
-          class="animal-card"
-        >
+        <div v-if="animais.length" v-for="animal in animais" :key="animal.id" class="animal-card">
 
           <div v-if="animal.foto" class="animal-foto">
-            <img
-              :src="urlFoto(animal.foto)"
-              :alt="`Foto de ${animal.nome}`"
-            />
+            <img :src="urlFoto(animal.foto)" :alt="`Foto de ${animal.nome}`" />
             <span class="animal-favorito">♡</span>
           </div>
 
@@ -57,12 +49,11 @@
               <p class="animal-ong">{{ animal.ong_nome || 'ONG não informada' }}</p>
               <h3>{{ animal.nome }}</h3>
 
-              <router-link
-                :to="{ name: 'animal_detalhes', params: { id: animal.id } }"
-                class="btn-detalhes"
-              >
+              <router-link :to="{ name: 'animal_detalhes', params: { ongId: animal.ong_id, id: animal.id } }"
+                class="btn-detalhes">
                 Ver detalhes
               </router-link>
+
             </div>
 
             <p>
@@ -72,17 +63,13 @@
                 🟢 Disponível
               </span>
 
-              <span
-                v-else-if="
-                  animal.status === 'Em processo de adoção'
-                "
-              >
+              <span v-else-if="
+                animal.status === 'Em processo de adoção'
+              ">
                 🟡 Processo de adoção
               </span>
 
-              <span
-                v-else-if="animal.status === 'Adotado'"
-              >
+              <span v-else-if="animal.status === 'Adotado'">
                 🔴 Adotado
               </span>
 
@@ -105,10 +92,7 @@
       </div>
 
       <div class="footer-actions">
-        <router-link
-          to="/dashboard_ong"
-          class="btn-back"
-        >
+        <router-link to="/dashboard_ong" class="btn-back">
           Voltar
         </router-link>
       </div>

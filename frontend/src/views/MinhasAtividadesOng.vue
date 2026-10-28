@@ -1,3 +1,4 @@
+```vue
 <template>
   <div class="page-lista-atividades">
     <div class="main-wrapper">
@@ -20,7 +21,11 @@
 
       <div v-else class="cards-container">
 
-        <article v-if="atividades.length" v-for="atividade in atividades" :key="atividade.id" class="atividade-card">
+        <article
+          v-for="atividade in atividades"
+          :key="atividade.id"
+          class="atividade-card"
+        >
           <template v-if="atividadeEditando !== atividade.id">
 
             <div class="atividade-info">
@@ -60,16 +65,32 @@
 
               <div class="acoes">
 
-                <router-link class="btn btn-voluntarios"
-                  :to="{ name: 'inscricoes_atividade', params: { atividadeId: atividade.id } }">
+                <router-link
+                  class="btn btn-voluntarios"
+                  :to="{
+                    name: 'inscricoes_atividade',
+                    params: {
+                      ongId: props.ongId,
+                      atividadeId: atividade.id
+                    }
+                  }"
+                >
                   Ver voluntários
                 </router-link>
 
-                <button type="button" class="btn btn-editar" @click="iniciarEdicao(atividade)">
+                <button
+                  type="button"
+                  class="btn btn-editar"
+                  @click="iniciarEdicao(atividade)"
+                >
                   Editar
                 </button>
 
-                <button type="button" class="btn btn-excluir" @click="excluirAtividade(atividade.id)">
+                <button
+                  type="button"
+                  class="btn btn-excluir"
+                  @click="excluirAtividade(atividade.id)"
+                >
                   Excluir
                 </button>
 
@@ -88,57 +109,67 @@
                 <h3>Editar atividade</h3>
 
                 <div class="form-group">
-
                   <label>Título</label>
-
-                  <input v-model="formulario.titulo" type="text" required maxlength="150" />
-
+                  <input
+                    v-model="formulario.titulo"
+                    type="text"
+                    required
+                    maxlength="150"
+                  />
                 </div>
 
                 <div class="form-group">
-
                   <label>Descrição</label>
-
-                  <textarea v-model="formulario.descricao" required maxlength="1000" rows="4"></textarea>
-
+                  <textarea
+                    v-model="formulario.descricao"
+                    required
+                    maxlength="1000"
+                    rows="4"
+                  ></textarea>
                 </div>
 
                 <div class="campos-linha">
 
                   <div class="form-group">
-
                     <label>Dias</label>
-
-                    <input v-model="formulario.dias" type="text" required maxlength="100" />
-
+                    <input
+                      v-model="formulario.dias"
+                      type="text"
+                      required
+                      maxlength="100"
+                    />
                   </div>
-
 
                   <div class="form-group">
-
                     <label>Horário</label>
-
-                    <input v-model="formulario.horario" type="text" required maxlength="100" />
-
+                    <input
+                      v-model="formulario.horario"
+                      type="text"
+                      required
+                      maxlength="100"
+                    />
                   </div>
 
-
                   <div class="form-group campo-vagas">
-
                     <label>Vagas</label>
-
-                    <input v-model.number="formulario.vagas" type="number" min="1" max="1000" required />
-
+                    <input
+                      v-model.number="formulario.vagas"
+                      type="number"
+                      min="1"
+                      max="1000"
+                      required
+                    />
                   </div>
 
                 </div>
 
                 <div class="form-group">
-
                   <label>Detalhes</label>
-
-                  <textarea v-model="formulario.detalhes" maxlength="3000" rows="4"></textarea>
-
+                  <textarea
+                    v-model="formulario.detalhes"
+                    maxlength="3000"
+                    rows="4"
+                  ></textarea>
                 </div>
 
                 <div v-if="erroEdicao" class="erro-form">
@@ -147,37 +178,62 @@
 
                 <div class="acoes-edicao">
 
-                  <button type="button" class="btn btn-cancelar" @click="cancelarEdicao" :disabled="salvando">
+                  <button
+                    type="button"
+                    class="btn btn-cancelar"
+                    @click="cancelarEdicao"
+                    :disabled="salvando"
+                  >
                     Cancelar
                   </button>
 
-                  <button type="submit" class="btn btn-salvar" :disabled="salvando">
+                  <button
+                    type="submit"
+                    class="btn btn-salvar"
+                    :disabled="salvando"
+                  >
                     {{ salvando ? 'Salvando...' : 'Salvar alterações' }}
                   </button>
+
                 </div>
+
               </form>
+
             </div>
+
           </template>
         </article>
-        <p v-else class="empty-state">Nenhuma atividade cadastrada no momento.</p>
+
+        <p v-if="!atividades.length" class="empty-state">
+          Nenhuma atividade cadastrada no momento.
+        </p>
 
       </div>
 
       <div class="footer-actions">
-        <router-link to="/dashboard_ong" class="btn-back">
+        <router-link
+          :to="{name: 'dashboard_ong', params: { ongId: props.ongId }}"
+          class="btn-back"
+        >
           Voltar
         </router-link>
       </div>
+
     </div>
   </div>
 </template>
 
-
 <script setup>
-
 import { onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import http from '../api/http'
+
+const props = defineProps({
+  ongId: {
+    type: [String, Number],
+    required: true
+  }
+})
 
 const router = useRouter()
 
@@ -200,9 +256,9 @@ const salvando = ref(false)
 const erroEdicao = ref('')
 
 async function carregar() {
-
   try {
     const { data: sessao } = await http.get('/api/auth/me')
+
     if (!sessao.autenticado || sessao.tipo_sessao !== 'ong') {
       router.push('/login_ong')
       return
@@ -213,7 +269,10 @@ async function carregar() {
 
   } catch (err) {
     console.error(err)
-    erro.value = err.response?.data?.detail || 'Não foi possível carregar suas atividades.'
+
+    erro.value =
+      err.response?.data?.detail ||
+      'Não foi possível carregar suas atividades.'
 
   } finally {
     carregando.value = false
@@ -221,7 +280,6 @@ async function carregar() {
 }
 
 function iniciarEdicao(atividade) {
-
   atividadeEditando.value = atividade.id
   erroEdicao.value = ''
 
@@ -233,18 +291,14 @@ function iniciarEdicao(atividade) {
     vagas: atividade.vagas || 1,
     detalhes: atividade.detalhes || ''
   }
-
 }
 
 function cancelarEdicao() {
-
   atividadeEditando.value = null
   erroEdicao.value = ''
-
 }
 
 async function salvarEdicao() {
-
   if (!atividadeEditando.value) {
     return
   }
@@ -257,24 +311,30 @@ async function salvarEdicao() {
       `/api/atividades/${atividadeEditando.value}`,
       formulario.value
     )
+
     const indice = atividades.value.findIndex(
       atividade => atividade.id === atividadeEditando.value
     )
+
     if (indice !== -1) {
       atividades.value[indice] = data
     }
+
     atividadeEditando.value = null
 
   } catch (err) {
     console.error(err)
-    erroEdicao.value = err.response?.data?.detail || 'Não foi possível salvar as alterações.'
+
+    erroEdicao.value =
+      err.response?.data?.detail ||
+      'Não foi possível salvar as alterações.'
+
   } finally {
     salvando.value = false
   }
 }
 
 async function excluirAtividade(atividadeId) {
-
   const confirmar = window.confirm(
     'Tem certeza que deseja excluir esta atividade?\n\n' +
     'A atividade será removida e as inscrições dos voluntários também serão excluídas.'
@@ -286,12 +346,14 @@ async function excluirAtividade(atividadeId) {
 
   try {
     await http.delete(`/api/atividades/${atividadeId}`)
+
     atividades.value = atividades.value.filter(
       atividade => atividade.id !== atividadeId
     )
 
   } catch (err) {
     console.error(err)
+
     alert(
       err.response?.data?.detail ||
       'Não foi possível excluir a atividade.'
@@ -310,7 +372,6 @@ async function sair() {
 }
 
 onMounted(carregar)
-
 </script>
 
 <style scoped src="../styles/minhas_atividades_ong.css"></style>

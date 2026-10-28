@@ -78,7 +78,8 @@ button[type="submit"]:disabled {
     cursor: not-allowed;
 }
 
-a[href="/animais"] {
+a[href="/animais"],
+.btn-cancelar {
     display: inline-block;
     margin-top: 20px;
     text-decoration: none;
@@ -89,7 +90,8 @@ a[href="/animais"] {
     border-radius: 30px;
 }
 
-a[href="/animais"]:hover {
+a[href="/animais"]:hover,
+.btn-cancelar:hover {
     background-color: #3C0D3C;
     color: #ffffff;
 }

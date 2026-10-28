@@ -1,3 +1,4 @@
+```vue
 <template>
   <header class="navbar-global">
     <router-link class="navbar-logo" :to="dashboardPath">
@@ -9,10 +10,19 @@
       <router-link :to="dashboardPath">Início</router-link>
 
       <template v-if="sessao === 'ong'">
-        <router-link to="/animais">Meus animais</router-link>
-        <router-link to="/solicitacoes">Adoções</router-link>
-        <router-link to="/atividades-ong">Voluntários</router-link>
-        <router-link to="/doacoes-recebidas">Doações</router-link>
+        <router-link v-if="ongId"
+          :to="{ name: 'animais', params: { ongId: ongId } }">Meus animais</router-link>
+
+        <router-link
+          :to="{ name: 'solicitacoes', params: { ongId: ongId } }">Adoções</router-link>
+
+        <router-link
+          :to="{name: 'atividades_ong', params: { ongId: ongId }}">Voluntários</router-link>
+
+        
+        <router-link
+          :to="{ name: 'doacoes_recebidas', params: { ongId: ongId } }">Doações</router-link>
+      
         <router-link to="/perfil">Perfil</router-link>
       </template>
 
@@ -32,7 +42,9 @@ import { useRouter } from 'vue-router'
 import http from '../api/http'
 
 const router = useRouter()
+
 const sessao = ref('usuario')
+const ongId = ref(null)
 
 const dashboardPath = computed(() => {
   if (sessao.value === 'ong') {
@@ -46,13 +58,23 @@ async function carregarSessao() {
   try {
     const { data } = await http.get('/api/auth/me')
 
+    console.log('Dados da sessão:', data)
+
     if (data.autenticado && data.tipo_sessao === 'ong') {
       sessao.value = 'ong'
+      ongId.value = data.id
     } else if (data.autenticado) {
       sessao.value = 'usuario'
+      ongId.value = null
+    } else {
+      sessao.value = 'usuario'
+      ongId.value = null
     }
-  } catch {
+  } catch (erro) {
     sessao.value = 'usuario'
+    ongId.value = null
+
+    console.error('Erro ao carregar sessão:', erro)
   }
 }
 
