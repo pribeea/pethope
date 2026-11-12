@@ -40,7 +40,7 @@
 
 
       <!-- SOLICITAÇÕES -->
-      <router-link to="/solicitacoes" class="card-opcao">
+      <router-link v-if="ongId" :to="{ name: 'solicitacoes', params: { ongId: ongId } }" class="card-opcao">
 
         <div class="icone icone-amarelo">
 
