@@ -65,9 +65,10 @@
 
 <script setup>
 import { reactive, ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import http from '../api/http'
 
+const route = useRoute()
 const router = useRouter()
 
 const enviando = ref(false)
@@ -102,7 +103,10 @@ async function cadastrar() {
     msg.value = 'Atividade cadastrada com sucesso!'
 
     setTimeout(() => {
-      router.push('/atividades-ong')
+      router.push({
+        name: 'atividades_ong',
+        params: { ongId: route.params.ongId },
+      })
     }, 1000)
   } catch (err) {
     erro.value = true
