@@ -219,3 +219,13 @@
     color: #d9534f;
 }
 
+/* Quebra de texto longo: palavras sem espaço não podem sair do cartão */
+.detalhes-card {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    min-width: 0;
+}
+
+.informacoes {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
