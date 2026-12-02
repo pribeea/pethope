@@ -41,6 +41,7 @@
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import http from '../api/http'
+import { salvarToken } from '../api/auth'
 
 const router = useRouter()
 const email = ref('')
@@ -51,6 +52,7 @@ const cor = ref('#27ae60')
 async function entrar() {
   try {
     const { data } = await http.post('/api/auth/login', { email: email.value, senha: senha.value })
+    salvarToken(data.access_token)
     cor.value = '#27ae60'
     mensagem.value = 'Login realizado com sucesso!'
 
