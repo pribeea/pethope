@@ -41,6 +41,7 @@
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import http from '../api/http'
+import { salvarToken } from '../api/auth'
 
 const router = useRouter()
 const cnpj = ref('')
@@ -50,7 +51,8 @@ const cor = ref('#27ae60')
 
 async function entrar() {
   try {
-    await http.post('/api/ongs/login', { cnpj: cnpj.value, senha: senha.value })
+    const { data } = await http.post('/api/ongs/login', { cnpj: cnpj.value, senha: senha.value })
+    salvarToken(data.access_token)
     cor.value = '#27ae60'
     msg.value = 'Login realizado com sucesso!'
     setTimeout(() => router.push('/dashboard_ong'), 1000)
