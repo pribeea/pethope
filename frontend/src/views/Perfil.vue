@@ -205,7 +205,7 @@
 
           <router-link
             v-if="tipoSessao === 'ong'"
-            to="/animais"
+            :to="{ name: 'animais', params: { ongId: ongId } }"
             class="atividade"
           >
 
@@ -226,7 +226,7 @@
 
           <router-link
             v-if="tipoSessao === 'ong'"
-            to="/solicitacoes"
+            :to="{ name: 'solicitacoes', params: { ongId: ongId } }"
             class="atividade"
           >
 
@@ -316,6 +316,7 @@ import http from '../api/http'
 const router = useRouter()
 
 const tipoSessao = ref('')
+const ongId = ref(null)
 
 const dados = ref({
   nome: '',
@@ -406,6 +407,9 @@ async function carregar() {
 
     tipoSessao.value =
       data.tipo_sessao || ''
+
+    ongId.value =
+      data.tipo_sessao === 'ong' ? data.id : null
 
     dados.value.nome =
       data.nome || ''
