@@ -210,3 +210,10 @@ textarea {
     opacity: 0.6;
     cursor: not-allowed;
 }
+
+/* Quebra de texto longo: palavras sem espaço não podem sair do cartão */
+.form-card {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    min-width: 0;
+}
