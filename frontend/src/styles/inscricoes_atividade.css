@@ -209,3 +209,17 @@
     color: #ffffff;
 }
 
+/* Quebra de texto longo: palavras sem espaço não podem sair do cartão */
+.inscricao-card {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    min-width: 0;
+}
+
+.cabecalho-card > div {
+    min-width: 0;
+}
+
+.cabecalho-card .status {
+    flex-shrink: 0;
+}
