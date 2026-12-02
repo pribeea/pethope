@@ -10,10 +10,10 @@ import qrcode
 from fastapi import Depends, FastAPI, HTTPException, Request, status, UploadFile, File
 from fastapi.middleware.cors import CORSMiddleware
 from sqlmodel import Session, select, delete
-from starlette.middleware.sessions import SessionMiddleware
 from werkzeug.security import check_password_hash, generate_password_hash
 from fastapi.staticfiles import StaticFiles 
 
+from .auth import criar_token, payload_da_requisicao
 from .database import engine, get_session
 from .models import Adocao, Animal, Doacao, FormularioAdocao, Ong, User, Atividade, InscricaoAtividade
 from .schemas import (
@@ -66,13 +66,6 @@ PERFIL_UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
 app.mount("/uploads", StaticFiles(directory="uploads"), name="uploads")
 
 app.add_middleware(
-    SessionMiddleware,
-    secret_key="pethope-fastapi-secret",
-    session_cookie="pethope_fastapi_session",
-    same_site="lax",
-)
-
-app.add_middleware(
     CORSMiddleware,
     allow_origins=[
         "http://localhost:5173",
@@ -89,23 +82,25 @@ def on_startup():
     logger.info("Aplicação iniciada (schema gerenciado via Alembic)")
 
 
-# ================= HELPERS DE SESSÃO =================
+# ================= HELPERS DE AUTENTICAÇÃO (JWT) =================
 
 def usuario_logado(request: Request) -> Optional[dict]:
-    if "user_id" in request.session:
+    payload = payload_da_requisicao(request)
+    if payload and payload.get("tipo_sessao") == "usuario":
         return {
-            "id": request.session["user_id"],
-            "nome": request.session.get("user_nome"),
-            "tipo": request.session.get("user_tipo"),
+            "id": int(payload["sub"]),
+            "nome": payload.get("nome"),
+            "tipo": payload.get("tipo_usuario"),
         }
     return None
 
 
 def ong_logada(request: Request) -> Optional[dict]:
-    if "ong_id" in request.session:
+    payload = payload_da_requisicao(request)
+    if payload and payload.get("tipo_sessao") == "ong":
         return {
-            "id": request.session["ong_id"],
-            "nome": request.session.get("ong_nome"),
+            "id": int(payload["sub"]),
+            "nome": payload.get("nome"),
         }
     return None
 
@@ -150,17 +145,26 @@ def cadastrar_usuario(dados: UserCreate, db: Session = Depends(get_session)):
 
 
 @app.post("/api/auth/login")
-def login_usuario(dados: LoginUsuario, request: Request, db: Session = Depends(get_session)):
+def login_usuario(dados: LoginUsuario, db: Session = Depends(get_session)):
     logger.info(f"Tentativa de login: {dados.email}")
     
     user = db.exec(select(User).where(User.email == dados.email)).first()
 
     if user and check_password_hash(user.senha, dados.senha):
-        request.session["user_id"] = user.id
-        request.session["user_nome"] = user.nome
-        request.session["user_tipo"] = user.tipo
+        token = criar_token(
+            user.id,
+            user.nome,
+            tipo_sessao="usuario",
+            tipo_usuario=user.tipo,
+        )
         logger.info(f"Login bem-sucedido: {user.id} - {user.email}")
-        return {"ok": True, "nome": user.nome, "tipo": user.tipo}
+        return {
+            "ok": True,
+            "nome": user.nome,
+            "tipo": user.tipo,
+            "access_token": token,
+            "token_type": "bearer",
+        }
 
     logger.warning(f"Tentativa de login falhou: {dados.email}")
     raise HTTPException(status_code=401, detail="Login inválido")
@@ -168,10 +172,13 @@ def login_usuario(dados: LoginUsuario, request: Request, db: Session = Depends(g
 
 @app.post("/api/auth/logout")
 def logout(request: Request):
-    user_id = request.session.get("user_id")
-    ong_id = request.session.get("ong_id")
-    request.session.clear()
-    logger.info(f"Logout realizado: user_id={user_id}, ong_id={ong_id}")
+    # JWT é stateless: o logout efetivo acontece no cliente, que descarta o token.
+    usuario = usuario_logado(request)
+    ong = ong_logada(request)
+    logger.info(
+        f"Logout realizado: user_id={usuario['id'] if usuario else None}, "
+        f"ong_id={ong['id'] if ong else None}"
+    )
     return {"ok": True}
 
 
@@ -339,17 +346,21 @@ def detalhes_ong(ong_id: int, db: Session = Depends(get_session)):
 
 
 @app.post("/api/ongs/login")
-def login_ong(dados: LoginOng, request: Request, db: Session = Depends(get_session)):
+def login_ong(dados: LoginOng, db: Session = Depends(get_session)):
     cnpj = limpar_cnpj(dados.cnpj)
     logger.info(f"Tentativa de login ONG: {cnpj}")
     
     ong = db.exec(select(Ong).where(Ong.cnpj == cnpj)).first()
 
     if ong and check_password_hash(ong.senha, dados.senha):
-        request.session["ong_id"] = ong.id
-        request.session["ong_nome"] = ong.nome
+        token = criar_token(ong.id, ong.nome, tipo_sessao="ong")
         logger.info(f"Login ONG bem-sucedido: {ong.id} - {ong.nome}")
-        return {"ok": True, "nome": ong.nome}
+        return {
+            "ok": True,
+            "nome": ong.nome,
+            "access_token": token,
+            "token_type": "bearer",
+        }
 
     logger.warning(f"Tentativa de login ONG falhou: {cnpj}")
     raise HTTPException(status_code=401, detail="CNPJ ou senha inválidos")
