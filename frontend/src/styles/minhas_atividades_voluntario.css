@@ -215,3 +215,16 @@
     background-color: #3C0D3C;
     color: #ffffff;
 }
+
+/* Quebra de texto longo: palavras sem espaço não podem sair do cartão */
+.atividade-card,
+.atividade-info {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    min-width: 0;
+}
+
+.atividade-topo h3,
+.atividade-topo > div {
+    min-width: 0;
+}
