@@ -187,9 +187,10 @@
 
 <script setup>
 import { onBeforeUnmount, reactive, ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import http from '../api/http'
 
+const route = useRoute()
 const router = useRouter()
 
 const form = reactive({
@@ -273,7 +274,10 @@ async function cadastrar() {
       )
     }
 
-    router.push('/animais')
+    router.push({
+      name: 'animais',
+      params: { ongId: route.params.ongId }
+    })
 
   } catch (err) {
     msg.value =
