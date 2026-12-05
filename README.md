@@ -55,6 +55,27 @@ alembic upgrade head
 uvicorn backend.main:app --reload --port 8000
 ```
 
+## Arquitetura em camadas (backend):
+
+O backend segue uma arquitetura em 4 camadas. Cada camada só conversa com a de baixo:
+
+```
+routers/       Camada de apresentação (HTTP): recebe a requisição, chama o serviço e devolve a resposta
+   |
+servicos/      Camada de regras de negócio: validações, permissões, fluxos (ex.: aprovar adoção)
+   |
+repositorios/  Camada de acesso a dados: todas as consultas (select, add, commit, delete)
+   |
+models.py      Camada de modelos e banco: tabelas (SQLModel), schemas.py e database.py
+```
+
+- `backend/routers/`: um `APIRouter` por assunto (usuários, autenticação, ONGs, animais, adoções, voluntariado e doações).
+- `backend/servicos/`: classes `*Servico` com as regras de negócio, mais o salvamento de imagens (`armazenamento.py`) e o pagamento simulado (`pagamento.py`). Não conhecem HTTP nem SQL.
+- `backend/repositorios/`: classes `*Repositorio`, as únicas que falam com o banco.
+- `backend/excecoes.py`: erros de negócio lançados pelos serviços e convertidos em respostas HTTP no `main.py`.
+- `backend/dependencias.py`: autenticação (JWT) e montagem dos serviços e repositórios por injeção de dependência.
+- `backend/auth.py`: criação e validação do token JWT.
+
 ## Endpoints:
 ```markdown
 | Método | Endpoint                     | Descrição                           |
@@ -121,4 +142,3 @@ https://docs.google.com/document/d/1RB4fP2UmctnbEGBAA-88CDeRxlwhdnB0u1H9pY4OUws/
 ### Testes funcionais e correção de bugs
 - Backend (20/09/26 - 03/10/26)
 - Frontend (27/09/26 - 03/10/26)
-
