@@ -18,7 +18,7 @@
 
         <p><strong>Espécie:</strong> {{ animal.especie }}</p>
         <p><strong>Raça:</strong> {{ animal.raca || 'Não informada' }}</p>
-        <p><strong>Idade:</strong> {{ animal.idade ? `${animal.idade} ${animal.unidade_idade || ''}` : 'Não informada' }}</p>
+        <p><strong>Idade:</strong> {{ formatarIdade(animal.idade, animal.unidade_idade) }}</p>
         <p><strong>Sexo:</strong> {{ animal.sexo || 'Não informado' }}</p>
         <p><strong>Descrição:</strong> {{ animal.descricao || 'Sem descrição cadastrada.' }}</p>
 
@@ -61,6 +61,7 @@
 import { onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import http from '../api/http'
+import { formatarIdade } from '../utils/idade'
 
 const props = defineProps({ id: { type: [String, Number], required: true } })
 const router = useRouter()
