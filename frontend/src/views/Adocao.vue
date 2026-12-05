@@ -12,7 +12,7 @@
         <p><strong>Espécie:</strong> {{ animal.especie }}</p>
         <p><strong>Raça:</strong> {{ animal.raca || 'Não informada' }}</p>
         <p><strong>Sexo:</strong> {{ animal.sexo || 'Não informada' }}</p>
-        <p><strong>Idade:</strong> {{ animal.idade || 'Não informada' }}</p>
+        <p><strong>Idade:</strong> {{ formatarIdade(animal.idade, animal.unidade_idade) }}</p>
         <p><strong>Descrição:</strong> {{ animal.descricao || 'Sem descrição cadastrada.' }}</p>
 
         <span v-if="animal.status === 'Disponível'">🟢 Disponível</span>
@@ -37,6 +37,7 @@
 <script setup>
 import { onMounted, ref } from 'vue'
 import http from '../api/http'
+import { formatarIdade } from '../utils/idade'
 
 const animais = ref([])
 const carregando = ref(true)
