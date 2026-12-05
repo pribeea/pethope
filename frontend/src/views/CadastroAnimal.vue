@@ -79,8 +79,8 @@
                 />
 
                 <select v-model="form.unidade_idade">
-                  <option value="anos">Anos</option>
-                  <option value="meses">Meses</option>
+                  <option value="anos">{{ form.idade === 1 ? 'Ano' : 'Anos' }}</option>
+                  <option value="meses">{{ form.idade === 1 ? 'Mês' : 'Meses' }}</option>
                 </select>
               </div>
             </div>
