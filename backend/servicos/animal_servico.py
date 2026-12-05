@@ -96,6 +96,7 @@ class AnimalServico:
                     especie=animal.especie,
                     raca=animal.raca,
                     idade=animal.idade,
+                    unidade_idade=animal.unidade_idade,
                     sexo=animal.sexo,
                     descricao=animal.descricao,
                     status=animal.status,
