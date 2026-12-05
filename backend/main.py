@@ -1,10 +1,12 @@
 import logging
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from .config import UPLOAD_DIR, PERFIL_UPLOAD_DIR  # noqa: F401 (garante a criação das pastas)
+from .config import UPLOAD_ROOT
+from .excecoes import ErroDeNegocio
 from .routers import (
     adocoes,
     animais,
@@ -28,7 +30,7 @@ app = FastAPI(
     version="1.0.0",
 )
 
-app.mount("/uploads", StaticFiles(directory="uploads"), name="uploads")
+app.mount("/uploads", StaticFiles(directory=UPLOAD_ROOT), name="uploads")
 
 app.add_middleware(
     CORSMiddleware,
@@ -40,6 +42,12 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+@app.exception_handler(ErroDeNegocio)
+def tratar_erro_de_negocio(request: Request, erro: ErroDeNegocio):
+    """Converte as exceções lançadas pelos serviços em respostas HTTP."""
+    return JSONResponse(status_code=erro.status_code, content={"detail": erro.detail})
 
 
 @app.on_event("startup")
