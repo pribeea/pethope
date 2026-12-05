@@ -31,7 +31,9 @@
 .navbar-menu {
     display: flex;
     align-items: center;
-    gap: 30px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px 30px;
 }
 
 .navbar-menu a {
