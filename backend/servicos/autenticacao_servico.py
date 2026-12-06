@@ -82,13 +82,14 @@ class AutenticacaoServico:
 
         if ong:
             ong_db = self.ongs.obter_por_id(ong["id"])
-
+        
             return MeResponse(
                 autenticado=True,
                 tipo_sessao="ong",
                 id=ong["id"],
-                nome=ong["nome"],
+                nome=ong_db.nome if ong_db else ong["nome"],
+                endereco=ong_db.endereco if ong_db else None,
+                contato=ong_db.contato if ong_db else None,
                 foto=ong_db.foto if ong_db else None,
             )
-
         return MeResponse(autenticado=False)
