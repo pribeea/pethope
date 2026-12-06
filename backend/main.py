@@ -4,6 +4,7 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
+from fastapi.exceptions import RequestValidationError
 
 from .config import UPLOAD_ROOT
 from .excecoes import ErroDeNegocio
@@ -49,6 +50,12 @@ def tratar_erro_de_negocio(request: Request, erro: ErroDeNegocio):
     """Converte as exceções lançadas pelos serviços em respostas HTTP."""
     return JSONResponse(status_code=erro.status_code, content={"detail": erro.detail})
 
+@app.exception_handler(RequestValidationError)
+def tratar_erro_validacao(request: Request, erro: RequestValidationError):
+    return JSONResponse(
+        status_code=422,
+        content={"detail": "Erro: verifique os dados informados."}
+    )
 
 @app.on_event("startup")
 def on_startup():
