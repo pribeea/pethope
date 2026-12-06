@@ -70,6 +70,8 @@ class MeResponse(BaseModel):
     nome: Optional[str] = None
     tipo_usuario: Optional[str] = None
     foto: Optional[str] = None
+    endereco: Optional[str] = None
+    contato: Optional[str] = None
 
 # ================= ANIMAIS =================
 
